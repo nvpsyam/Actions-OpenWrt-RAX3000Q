@@ -9,3 +9,9 @@
 # File name: diy-part2.sh
 # Description: OpenWrt DIY script part 2 (After Update feeds)
 #
+sed -i '/ddns-go/d' .config
+cat >> .config <<'EOF'
+# CONFIG_PACKAGE_ddns-go is not set
+# CONFIG_PACKAGE_luci-app-ddns-go is not set
+# CONFIG_PACKAGE_luci-i18n-ddns-go-zh-cn is not set
+EOF
