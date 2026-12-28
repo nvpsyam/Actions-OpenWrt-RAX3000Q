@@ -2,7 +2,7 @@
 # diy-part2.sh : runs inside the openwrt source folder, after .config is loaded
 
 # 1. Remove apps and Argon theme
-APPS='passwall|xray|v2ray|ddns|ttyd|filetransfer|turboacc|upnp|samba4|ksmbd|vlmcsd|zerotier|frp|wireguard|luci-app-store|luci-i18n-store|taskd|argon|luci-app-wol|luci-i18n-wol|etherwake|aria2|transmission|qbittorrent|adblock|adguardhome|smartdns|openclash|vsftpd|nlbwmon'
+APPS='passwall|xray|v2ray|ddns|ttyd|filetransfer|turboacc|upnp|samba4|ksmbd|vlmcsd|zerotier|frp|wireguard|luci-app-store|luci-i18n-store|taskd|argon|luci-app-wol|luci-i18n-wol|etherwake|aria2|transmission|qbittorrent|adblock|adguardhome|smartdns|openclash|vsftpd|nlbwmon|watchcat|natmap'
 sed -i -E "/^CONFIG_PACKAGE_[^=]*($APPS)[^=]*=[ym]$/I s/^(CONFIG_[^=]*)=[ym]$/# \1 is not set/" .config
 
 # Remove every LuCI app except firewall and package manager
@@ -34,19 +34,5 @@ uci commit luci
 [ -s /etc/config/wireless ] || wifi config
 for r in $(uci show wireless | sed -n 's/^wireless\.\([^.=]*\)=wifi-device$/\1/p'); do
   uci set wireless.$r.disabled='0'
-  uci set wireless.$r.country='ID'
-done
-for i in $(uci show wireless | sed -n 's/^wireless\.\([^.=]*\)=wifi-iface$/\1/p'); do
-  uci set wireless.$i.disabled='0'
-  uci set wireless.$i.ssid='OpenWrt-RAX3000Q'
-  uci set wireless.$i.encryption='psk2'
-  uci set wireless.$i.key='GantiPassword123'
-done
-uci commit wireless
-exit 0
-EOF
-
-echo "== Paket yang masih terpilih =="
-grep -iE "^CONFIG_PACKAGE_[^=]*($APPS)[^=]*=[ym]" .config || echo "Sudah bersih"
-echo "== Aplikasi LuCI yang ikut =="
-grep -E "^CONFIG_PACKAGE_luci-app-[^=_]*=y" .config || true
+  uci set wireless.$r.country='CN'
+  case "$(uci -q get wireless.$r.band) $(uci -q get wireless.$r.hwmode)" in
